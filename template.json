@@ -1,0 +1,130 @@
+{
+  "template_repo": "https://github.com/Hearmeman24/comfyui-minimax.git",
+  "branch": "master",
+  "provisioning_mode": "walk",
+  "flags": {
+    "download_minimax_h3": {
+      "folders": [
+        "MiniMax H3"
+      ],
+      "extra_models": [
+        "pika_h3_flex_turbo_8step_hd_fl2va.safetensors",
+        "pika_h3_flex_turbo_8step_hd_ref2va.safetensors",
+        "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
+        "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+        "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors",
+        "minimax_h3_sol_vae_int8_convrot.safetensors"
+      ]
+    },
+    "download_minimax_image": {
+      "default": false,
+      "folders": [
+        "MiniMax H3 Image"
+      ]
+    },
+    "download_viggle_animate": {
+      "default": false,
+      "folders": [],
+      "extra_models": [
+        "Viggle-Animate-pruned_rank8_bf16.safetensors",
+        "viggle_animate_dmd_lora.safetensors",
+        "fixed_embed_fwd_anyframe.safetensors",
+        "minimax_h3_video_vae_fp16.safetensors",
+        "rife426.pth"
+      ]
+    },
+    "download_p_h3_image": {
+      "default": false,
+      "folders": [
+        "P-H3 Image"
+      ],
+      "extra_models": [
+        "p-h3-image_int8_convrot.safetensors",
+        "p-h3-image_text_encoder_int8_convrot.safetensors",
+        "p-h3-image_vae_int8_convrot.safetensors",
+        "p-h3-image_prompt_upsampler_int8_convrot.safetensors"
+      ]
+    }
+  },
+  "swap_groups": [
+    {
+      "env": "minimax_quant",
+      "default": "int8",
+      "flags": [
+        "download_minimax_h3"
+      ],
+      "profiles": {
+        "int8": {
+          "fl2va": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+          "ref2va": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "fp8": {
+          "fl2va": "minimax_h3_fl2va_pruned_fp8_scaled.safetensors",
+          "ref2va": "minimax_h3_ref2va_pruned_fp8_scaled.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "nvfp4": {
+          "fl2va": "minimax_h3_fl2va_pruned_fp8_scaled.safetensors",
+          "ref2va": "minimax_h3_ref2va_pruned_fp8_scaled.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "false": {
+          "fl2va": "minimax_h3_fl2va_bf16.safetensors",
+          "ref2va": "minimax_h3_ref2va_bf16.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "bf16": {
+          "fl2va": "minimax_h3_fl2va_bf16.safetensors",
+          "ref2va": "minimax_h3_ref2va_bf16.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        }
+      }
+    },
+    {
+      "env": "minimax_quant",
+      "default": "int8",
+      "flags": [
+        "download_minimax_image"
+      ],
+      "profiles": {
+        "int8": {
+          "image_dit": "minimax_h3_image_pruned_int8_convrot.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "fp8": {
+          "image_dit": "minimax_h3_image_pruned_int8_convrot.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "nvfp4": {
+          "image_dit": "minimax_h3_image_pruned_int8_convrot.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "false": {
+          "image_dit": "minimax_h3_image_pruned_bf16.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "bf16": {
+          "image_dit": "minimax_h3_image_pruned_bf16.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        }
+      }
+    }
+  ],
+  "models_symlink": false,
+  "custom_nodes": {
+    "target": "image",
+    "repos": [
+      "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler.git|d7c01b9011f2e8439493f6c02c29995a27df276f",
+      "https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod.git|22ca77e247375dd47fc7340286b5f391887d3410",
+      "https://github.com/ClownsharkBatwing/RES4LYF.git|56e44755d866c87ff9cb4b6608c8e42155db6ecc",
+      "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes.git|38d790ded00650681fa3645362efe28c8560cf40"
+    ]
+  },
+  "sage": true,
+  "comfy_extra_args": "--disable-dynamic-vram",
+  "extra_model_paths": [
+    "refmods",
+    "text_cond"
+  ]
+}
