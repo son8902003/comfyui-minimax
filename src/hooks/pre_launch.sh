@@ -21,3 +21,19 @@ if [ -n "$bfl_src" ] && [ -n "$bfl_root" ] && compgen -G "$bfl_src/.blockflow/*.
         || echo "[pre_launch] warning: could not copy the BlockFlow labels"
 fi
 unset bfl_src bfl_root bfl_dest
+
+# ComfyReel compatibility symlinks for MiniMax H3 text encoder & Turbo LoRAs
+cr_mdir="/ComfyUI/models"
+if [ -d "/workspace/ComfyUI/models" ]; then
+    cr_mdir="/workspace/ComfyUI/models"
+fi
+if [ -f "$cr_mdir/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors" ] && [ ! -e "$cr_mdir/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors" ]; then
+    ln -sf "$cr_mdir/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors" "$cr_mdir/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+fi
+if [ -f "$cr_mdir/loras/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors" ] && [ ! -e "$cr_mdir/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors" ]; then
+    ln -sf "$cr_mdir/loras/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors" "$cr_mdir/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+fi
+if [ -f "$cr_mdir/loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors" ] && [ ! -e "$cr_mdir/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors" ]; then
+    ln -sf "$cr_mdir/loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors" "$cr_mdir/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+fi
+unset cr_mdir
