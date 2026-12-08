@@ -36,4 +36,38 @@ fi
 if [ -f "$cr_mdir/loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors" ] && [ ! -e "$cr_mdir/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors" ]; then
     ln -sf "$cr_mdir/loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors" "$cr_mdir/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
 fi
+
+# Optional MOSS-Image + PoseWear + Personal LoRA downloader (enable via download_moss_image=true)
+if [ "${download_moss_image:-false}" = "true" ]; then
+    echo "[pre_launch] download_moss_image=true -> downloading MOSS-Image models & LoRAs..."
+    mkdir -p "$cr_mdir/diffusion_models" "$cr_mdir/text_encoders" "$cr_mdir/vae" "$cr_mdir/loras"
+
+    _moss_dl() {
+        local url="$1"
+        local dest="$2"
+        if [ -s "$dest" ]; then
+            echo "[pre_launch] already exists, skipping: $(basename "$dest")"
+            return 0
+        fi
+        echo "[pre_launch] downloading $(basename "$dest")..."
+        if [ -n "${HF_TOKEN:-}" ]; then
+            curl -fSL -C - -H "Authorization: Bearer $HF_TOKEN" -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
+                || echo "[pre_launch] warning: failed to download $url"
+        else
+            curl -fSL -C - -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
+                || echo "[pre_launch] warning: failed to download $url"
+        fi
+    }
+
+    _moss_base="https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main"
+    _moss_dl "$_moss_base/diffusion_models/moss_image_sft_bf16.safetensors" "$cr_mdir/diffusion_models/moss_image_sft_bf16.safetensors"
+    _moss_dl "$_moss_base/text_encoders/qwen3.5_9b_int8_convrot.safetensors" "$cr_mdir/text_encoders/qwen3.5_9b_int8_convrot.safetensors"
+    _moss_dl "$_moss_base/vae/flux2-vae.safetensors" "$cr_mdir/vae/flux2-vae.safetensors"
+    _moss_dl "$_moss_base/loras/moss_image_edit_lora_rank_64_bf16.safetensors" "$cr_mdir/loras/moss_image_edit_lora_rank_64_bf16.safetensors"
+    _moss_dl "$_moss_base/loras/moss_image_color_depth_control.safetensors" "$cr_mdir/loras/moss_image_color_depth_control.safetensors"
+    _moss_dl "https://huggingface.co/lecansuu/moss-image-loras/resolve/main/MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors" "$cr_mdir/loras/MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors"
+
+    unset _moss_base
+    unset -f _moss_dl
+fi
 unset cr_mdir
