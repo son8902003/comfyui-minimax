@@ -50,7 +50,7 @@ if [ "${download_moss_image:-false}" = "true" ]; then
             return 0
         fi
         echo "[pre_launch] downloading $(basename "$dest")..."
-        if [ -n "${HF_TOKEN:-}" ]; then
+        if [ -n "${HF_TOKEN:-}" ] && [ "$HF_TOKEN" != "token_here" ]; then
             curl -fSL -C - -H "Authorization: Bearer $HF_TOKEN" -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
                 || echo "[pre_launch] warning: failed to download $url"
         else
@@ -69,5 +69,39 @@ if [ "${download_moss_image:-false}" = "true" ]; then
 
     unset _moss_base
     unset -f _moss_dl
+fi
+
+# Optional Qwen-Image 2.1 (NoctQ V4 Uncensored INT8) downloader (enable via download_qwen_image_21=true)
+if [ "${download_qwen_image_21:-false}" = "true" ]; then
+    echo "[pre_launch] download_qwen_image_21=true -> downloading NoctQ V4 (Qwen-Image 2.1)..."
+    mkdir -p "$cr_mdir/diffusion_models" "$cr_mdir/text_encoders" "$cr_mdir/vae"
+
+    _qwen_dl() {
+        local url="$1"
+        local dest="$2"
+        if [ -s "$dest" ]; then
+            echo "[pre_launch] already exists, skipping: $(basename "$dest")"
+            return 0
+        fi
+        echo "[pre_launch] downloading $(basename "$dest")..."
+        if [ -n "${HF_TOKEN:-}" ] && [ "$HF_TOKEN" != "token_here" ]; then
+            curl -fSL -C - -H "Authorization: Bearer $HF_TOKEN" -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
+                || echo "[pre_launch] warning: failed to download $url"
+        else
+            curl -fSL -C - -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
+                || echo "[pre_launch] warning: failed to download $url"
+        fi
+    }
+
+    _qwen_dl "https://huggingface.co/Noctaluna/Noct-Q-Uncensored-Qwen-Image-2.1/resolve/main/NoctQ_V4_int8_convrot.safetensors" "$cr_mdir/diffusion_models/NoctQ_V4_int8_convrot.safetensors"
+    _qwen_dl "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors" "$cr_mdir/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+    _qwen_dl "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors" "$cr_mdir/vae/qwen_image_2.1_vae_bf16.safetensors"
+
+    # Symlink for ComfyReel built-in Qwen Image 2.1 workflows
+    if [ -f "$cr_mdir/diffusion_models/NoctQ_V4_int8_convrot.safetensors" ] && [ ! -e "$cr_mdir/diffusion_models/qwen_image_2.1_int8_convrot.safetensors" ]; then
+        ln -sf "$cr_mdir/diffusion_models/NoctQ_V4_int8_convrot.safetensors" "$cr_mdir/diffusion_models/qwen_image_2.1_int8_convrot.safetensors"
+    fi
+
+    unset -f _qwen_dl
 fi
 unset cr_mdir
