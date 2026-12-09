@@ -62,7 +62,7 @@
   "subdir": "diffusion_models"
  },
  "minimax_h3_ref2va_pruned_int8_convrot.safetensors": {
-  "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+  "url": "https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity/resolve/main/Minimax-h3_Singularity_ref2va_v2_pruned_int8.safetensors",
   "subdir": "diffusion_models"
  },
  "minimax_h3_video_vae_fp16.safetensors": {
