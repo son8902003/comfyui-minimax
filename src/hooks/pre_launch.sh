@@ -37,6 +37,24 @@ if [ -f "$cr_mdir/loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safe
     ln -sf "$cr_mdir/loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors" "$cr_mdir/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
 fi
 
+# MiniMax H3 Character Swap v1.1 LoRA (76.9 MB, auto-download when MiniMax H3 is enabled/present)
+if [ "${download_minimax_h3:-false}" = "true" ] || [ -f "$cr_mdir/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors" ]; then
+    mkdir -p "$cr_mdir/loras"
+    _h3_swap_dest="$cr_mdir/loras/minimax_h3_character_swap_v1.1_ref2va_fro.safetensors"
+    _h3_swap_url="https://huggingface.co/Sentinel7/h3/resolve/main/2027766/3412620/minimax_h3_character_swap_v1.1_ref2va_fro.safetensors"
+    if [ ! -s "$_h3_swap_dest" ]; then
+        echo "[pre_launch] downloading minimax_h3_character_swap_v1.1_ref2va_fro.safetensors..."
+        if [ -n "${HF_TOKEN:-}" ] && [ "$HF_TOKEN" != "token_here" ]; then
+            curl -fSL -C - -H "Authorization: Bearer $HF_TOKEN" -o "$_h3_swap_dest.part" "$_h3_swap_url" && mv "$_h3_swap_dest.part" "$_h3_swap_dest" \
+                || echo "[pre_launch] warning: failed to download $_h3_swap_url"
+        else
+            curl -fSL -C - -o "$_h3_swap_dest.part" "$_h3_swap_url" && mv "$_h3_swap_dest.part" "$_h3_swap_dest" \
+                || echo "[pre_launch] warning: failed to download $_h3_swap_url"
+        fi
+    fi
+    unset _h3_swap_dest _h3_swap_url
+fi
+
 # Optional MOSS-Image + PoseWear + Personal LoRA downloader (enable via download_moss_image=true)
 if [ "${download_moss_image:-false}" = "true" ]; then
     echo "[pre_launch] download_moss_image=true -> downloading MOSS-Image models & LoRAs..."
