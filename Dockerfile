@@ -70,7 +70,9 @@ RUN for repo in \
     https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git \
     https://github.com/gabe-init/ComfyUI-Openrouter_node.git \
     https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3.git \
-    https://github.com/Hearmeman24/ComfyUI-MiniMaxRefPack.git; \
+    https://github.com/Hearmeman24/ComfyUI-MiniMaxRefPack.git \
+    https://github.com/kijai/ComfyUI-WanVideoWrapper.git \
+    https://github.com/Fannovel16/comfyui_controlnet_aux.git; \
     do \
         cd /ComfyUI/custom_nodes; \
         repo_dir=$(basename "$repo" .git); \

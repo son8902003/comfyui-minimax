@@ -122,4 +122,37 @@ if [ "${download_qwen_image_21:-false}" = "true" ]; then
 
     unset -f _qwen_dl
 fi
+
+# Optional WAN 2.2 + VACE (VideoDepth / Previs 3D -> Video) downloader (enable via download_wan22_vace=true)
+if [ "${download_wan22_vace:-false}" = "true" ]; then
+    echo "[pre_launch] download_wan22_vace=true -> downloading WAN 2.2 FP8 + VACE 14B models..."
+    mkdir -p "$cr_mdir/diffusion_models" "$cr_mdir/text_encoders" "$cr_mdir/vae"
+
+    _wan_dl() {
+        local url="$1"
+        local dest="$2"
+        if [ -s "$dest" ]; then
+            echo "[pre_launch] already exists, skipping: $(basename "$dest")"
+            return 0
+        fi
+        echo "[pre_launch] downloading $(basename "$dest")..."
+        if [ -n "${HF_TOKEN:-}" ] && [ "$HF_TOKEN" != "token_here" ]; then
+            curl -fSL -C - -H "Authorization: Bearer $HF_TOKEN" -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
+                || echo "[pre_launch] warning: failed to download $url"
+        else
+            curl -fSL -C - -o "$dest.part" "$url" && mv "$dest.part" "$dest" \
+                || echo "[pre_launch] warning: failed to download $url"
+        fi
+    }
+
+    _wan_base="https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files"
+    _wan_dl "$_wan_base/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors" "$cr_mdir/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors"
+    _wan_dl "$_wan_base/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors" "$cr_mdir/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors"
+    _wan_dl "$_wan_base/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "$cr_mdir/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+    _wan_dl "$_wan_base/vae/wan_2.1_vae.safetensors" "$cr_mdir/vae/wan_2.1_vae.safetensors"
+    _wan_dl "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1-VACE_module_14B_bf16.safetensors" "$cr_mdir/diffusion_models/Wan2_1-VACE_module_14B_bf16.safetensors"
+
+    unset _wan_base
+    unset -f _wan_dl
+fi
 unset cr_mdir
