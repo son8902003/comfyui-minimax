@@ -125,8 +125,8 @@ fi
 
 # Optional WAN 2.2 + VACE (VideoDepth / Previs 3D -> Video) downloader (enable via download_wan22_vace=true)
 if [ "${download_wan22_vace:-false}" = "true" ]; then
-    echo "[pre_launch] download_wan22_vace=true -> downloading WAN 2.2 FP8 + VACE 14B models..."
-    mkdir -p "$cr_mdir/diffusion_models" "$cr_mdir/text_encoders" "$cr_mdir/vae"
+    echo "[pre_launch] download_wan22_vace=true -> downloading WAN 2.2 FP8 + VACE 14B + RIFE models..."
+    mkdir -p "$cr_mdir/diffusion_models" "$cr_mdir/text_encoders" "$cr_mdir/vae" "$cr_mdir/frame_interpolation"
 
     _wan_dl() {
         local url="$1"
@@ -151,6 +151,7 @@ if [ "${download_wan22_vace:-false}" = "true" ]; then
     _wan_dl "$_wan_base/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" "$cr_mdir/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
     _wan_dl "$_wan_base/vae/wan_2.1_vae.safetensors" "$cr_mdir/vae/wan_2.1_vae.safetensors"
     _wan_dl "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1-VACE_module_14B_bf16.safetensors" "$cr_mdir/diffusion_models/Wan2_1-VACE_module_14B_bf16.safetensors"
+    _wan_dl "https://github.com/Fannovel16/ComfyUI-Frame-Interpolation/releases/download/models/rife426.pth" "$cr_mdir/frame_interpolation/rife426.pth"
 
     unset _wan_base
     unset -f _wan_dl
